@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t .
+python3 -B - <<'PY'
+import subprocess
+import sys
+
+for sample, code, output in (
+    ("samples/clean.txt", 0, b"orcid 0000-0000-0000-0001\n"),
+    ("samples/failing.txt", 1, b"error bad-check\n"),
+):
+    result = subprocess.run([sys.executable, "-B", "-m", "orcid_check", sample], capture_output=True)
+    if (result.returncode, result.stdout, result.stderr) != (code, output, b""):
+        raise SystemExit(1)
+PY
+python3 -B tree_check.py
